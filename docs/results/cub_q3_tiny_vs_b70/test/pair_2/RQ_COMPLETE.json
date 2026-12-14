@@ -1,0 +1,14 @@
+{
+  "files": {
+    "b70_seed_42.csv": "8f8124303d4bae126e609d108b4b7eb7c88d4ab2c432346fe621e2909096bfba",
+    "b70_seed_43.csv": "00c4b4e77b666ee2f5d9192abc77f28018a58a026fc5488a11adb898df4c240b",
+    "b70_seed_44.csv": "43b1e0e1b8cc9b4d4a088ec8dc4c6500ade98e215fe88bed08634f24aab0d326",
+    "b70_teacher.csv": "0a21bf0260b0da9451715fd0f3d40d59b32d52f95e5326e2438184025d43601e",
+    "metrics.json": "9b43d0625c13dc6b5ebe99897be432f7761b96f2cafcf05976cb5adac04b424c",
+    "tiny_seed_42.csv": "57e2cff3be27a65f5a325dffa53c41b7fea8a11753c0e28e59ffc4f0d4c3eca2",
+    "tiny_seed_43.csv": "b70d7cb5635ff2811f6c93818eec8a1ebd2d3081d3d3f5a07107b1d1cc655603",
+    "tiny_seed_44.csv": "80f0de980ac027e284a646c0e302a7aa79fb440b0b7f00cef5436ed40e3e3a8e",
+    "tiny_teacher.csv": "f13f3cd53c934ab800b78c36793054590d3226c02830854005fcabc0a2cd4596"
+  },
+  "state": "complete"
+}

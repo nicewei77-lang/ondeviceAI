@@ -1,0 +1,90 @@
+[
+  {
+    "hard_hits": 710,
+    "hard_pct": 60.99656357388316,
+    "job": "teacher",
+    "overall_hits": 4679,
+    "overall_pct": 80.75595443562305,
+    "pair": 1,
+    "selected_checkpoint_sha256": "8f71b33cc7f866b7bba64ac4334c1fbf431bbc70de7af9a7d9a191553bedd933",
+    "teacher": "tiny",
+    "teacher_params": 27973928
+  },
+  {
+    "hard_hits": 622,
+    "hard_pct": 53.43642611683849,
+    "job": "seed_42",
+    "overall_hits": 4298,
+    "overall_pct": 74.18018639972385,
+    "pair": 1,
+    "selected_checkpoint_sha256": "c1dba570b04eed24277f848471c3163c3c824a10932b1934466d70d9235d36e1",
+    "teacher": "tiny",
+    "teacher_params": 27973928
+  },
+  {
+    "hard_hits": 623,
+    "hard_pct": 53.52233676975945,
+    "job": "seed_43",
+    "overall_hits": 4303,
+    "overall_pct": 74.26648256817397,
+    "pair": 1,
+    "selected_checkpoint_sha256": "8dc207ddf5eef5254aa51bec385f77f8829f7c0c17e431d8a219241c73d936ac",
+    "teacher": "tiny",
+    "teacher_params": 27973928
+  },
+  {
+    "hard_hits": 612,
+    "hard_pct": 52.577319587628864,
+    "job": "seed_44",
+    "overall_hits": 4321,
+    "overall_pct": 74.5771487745944,
+    "pair": 1,
+    "selected_checkpoint_sha256": "e8eab9d6f678ed75c6aae4ab5fef8bc2c791a0ad44be9fd9e92b0a08eb858d5f",
+    "teacher": "tiny",
+    "teacher_params": 27973928
+  },
+  {
+    "hard_hits": 673,
+    "hard_pct": 57.81786941580756,
+    "job": "teacher",
+    "overall_hits": 4512,
+    "overall_pct": 77.87366240938903,
+    "pair": 1,
+    "selected_checkpoint_sha256": "8b1ad3a5921e9215705b132ce2869baedf348c45e4073da75435be964a827802",
+    "teacher": "b70",
+    "teacher_params": 29111798
+  },
+  {
+    "hard_hits": 636,
+    "hard_pct": 54.63917525773196,
+    "job": "seed_42",
+    "overall_hits": 4201,
+    "overall_pct": 72.50604073179151,
+    "pair": 1,
+    "selected_checkpoint_sha256": "67bc45bcc304bee6fbce63a96e343209da8fe907a10b62e3a2e132100b4f8f8d",
+    "teacher": "b70",
+    "teacher_params": 29111798
+  },
+  {
+    "hard_hits": 623,
+    "hard_pct": 53.52233676975945,
+    "job": "seed_43",
+    "overall_hits": 4213,
+    "overall_pct": 72.7131515360718,
+    "pair": 1,
+    "selected_checkpoint_sha256": "1f2df176cabc2875f89c2a1677b6daec6a0fb29cdf269fc76efe0c5032477433",
+    "teacher": "b70",
+    "teacher_params": 29111798
+  },
+  {
+    "hard_hits": 603,
+    "hard_pct": 51.8041237113402,
+    "job": "seed_44",
+    "overall_hits": 4215,
+    "overall_pct": 72.74767000345184,
+    "pair": 1,
+    "selected_checkpoint_sha256": "6e5a1e595187c30432260b651e098ec32f1343a23d03a18aca6c0583b3e0c211",
+    "teacher": "b70",
+    "teacher_params": 29111798
+  }
+]

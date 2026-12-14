@@ -1,0 +1,39 @@
+{
+  "frozen_git": "9f8ba9b427b4f3ee0454504e231f1f42c8c21011",
+  "notebooks": [
+    {
+      "role": "template",
+      "name": "RQ3_CUB_1세션.ipynb",
+      "notebook_sha256": "e7a039d45b5a3aae526c83c5d625d4b43fa4612902367216a78c496815ad9661",
+      "runner_sha256": "5729685f726d2229aad4b1af93c239c28a80442cbe13fbb0edc9803a28ebbbe5",
+      "saved_outputs": false,
+      "url": "https://drive.google.com/file/d/1YSHFJ2oDLVw7fXG-a0l5yxR1U8ntvkCk/view?usp=drivesdk"
+    },
+    {
+      "role": "template",
+      "name": "RQ3_CUB_2세션_A.ipynb",
+      "notebook_sha256": "57caf2e42e7e5ba421b6218c7280bae808f615f01173289d05278c8c45241c58",
+      "runner_sha256": "5729685f726d2229aad4b1af93c239c28a80442cbe13fbb0edc9803a28ebbbe5",
+      "saved_outputs": false,
+      "url": "https://drive.google.com/file/d/1FYXa_PkoLwgsT5zUHfc2jStofaPKKMbI/view?usp=drivesdk"
+    },
+    {
+      "role": "template",
+      "name": "RQ3_CUB_2세션_B.ipynb",
+      "notebook_sha256": "7af008fea4f4cdae73efe9c000f6457b83232c75dcc42ec53d61fa55a86f783e",
+      "runner_sha256": "5729685f726d2229aad4b1af93c239c28a80442cbe13fbb0edc9803a28ebbbe5",
+      "saved_outputs": false,
+      "url": "https://drive.google.com/file/d/1YdgMZjoz3UAgYy86e-NNT8q5dNnH_Cdi/view?usp=drivesdk"
+    },
+    {
+      "role": "completed_session",
+      "name": "RQ3_CUB_1세션_전체실행.ipynb",
+      "notebook_sha256": "46a84d2b6867939f2b9ecfebb43d23733d0790550ddfce9d86369fd722480c6d",
+      "runner_sha256": "5729685f726d2229aad4b1af93c239c28a80442cbe13fbb0edc9803a28ebbbe5",
+      "saved_outputs": true,
+      "visibility": "private",
+      "published_copy": "notebooks/cub_q3_tiny_vs_b70_colab.ipynb",
+      "matched_both_released_writers": true
+    }
+  ]
+}
