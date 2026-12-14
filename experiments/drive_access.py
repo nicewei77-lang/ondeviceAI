@@ -147,6 +147,36 @@ def preflight(output, inputs=None, *, service=None):
     check_inputs(service, inputs or {})
 
 
+def preflight_link_viewer(output, *, service=None):
+    """실제 출력 폴더의 쓰기 권한과 링크 뷰어 공유 설정을 읽기 전용으로 확인한다."""
+    if service is None:
+        service = drive_service()
+    target = folder_id(service, output)
+    item = _metadata(service, target)
+    caps = item.get("capabilities", {})
+    if item["mimeType"] != FOLDER or not caps.get("canAddChildren") or not caps.get("canListChildren"):
+        raise ValueError("현재 계정으로 결과 폴더를 열고 파일을 추가할 수 있어야 합니다.")
+    if item.get("copyRequiresWriterPermission"):
+        raise ValueError("결과 폴더에서 뷰어의 다운로드와 복사를 허용하세요.")
+
+    now = datetime.now(timezone.utc)
+    found = False
+    for grant in _pages(service.permissions().list, "permissions", fileId=target,
+                         supportsAllDrives=True, fields="nextPageToken,permissions("
+                         "type,role,allowFileDiscovery,deleted,expirationTime,view)"):
+        if grant.get("type") != "anyone" or grant.get("deleted") or grant.get("view"):
+            continue
+        expiry = grant.get("expirationTime")
+        if expiry and datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= now:
+            continue
+        if grant.get("role") != "reader" or grant.get("allowFileDiscovery", False) is not False:
+            raise ValueError("결과 폴더를 검색 공개 없이 링크가 있는 모든 사용자에게 뷰어로 공유하세요.")
+        found = True
+    if not found:
+        raise ValueError("결과 폴더를 링크가 있는 모든 사용자에게 뷰어로 공유하세요.")
+    print("Drive 결과 폴더의 링크 뷰어 권한 확인 완료")
+
+
 def check_followup(experiment, mode):
     inputs = {}
     if mode in {"auto", "prune"}:

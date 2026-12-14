@@ -11,6 +11,8 @@
 
 ### B0-recovered 대조군
 
+[RQ1 실행 안내](../../docs/results/cub_rq1_matched_recovery/README.md)에 따라 2번 KD 노트북의 기본 설정으로 B0rec40과 B0rec60의 Student를 연속 학습한다. 기존 B0rec80 결과를 재현하려면 `RECOVERY_BUDGETS = (80,)`을 선택한다. GitHub에 올리기 전에는 저장소 루트에서 `python3 tools/prepare_rq1_colab.py`로 Colab 실행 사본을 만든다.
+
 | 파일 | 역할 |
 |---|---|
 | [teacher_B0_recovered_CE_KL_colab.ipynb](../../notebooks/teacher_B0_recovered_CE_KL_colab.ipynb) | B-0에서 채널 제거 없이 B30/50/70과 같은 80 epoch CE+KL 회복 학습을 수행하고 Test를 평가한다. |
