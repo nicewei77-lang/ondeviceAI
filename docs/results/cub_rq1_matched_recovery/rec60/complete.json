@@ -1,0 +1,92 @@
+{
+  "plan": {
+    "split_id": "1292a6044619289af8f27b729d6fa20e7afbe8f6a382c359638c14d6caba28c9",
+    "code_id": "872e1a3560df5dce08a03efdf0932763299545a61921f95418a3b2a6ef9545af",
+    "teacher": {
+      "name": "B0rec60",
+      "file": "B0_recovered_CE_KL_from_B0/epochs_41_60/best.pth",
+      "sha256": "53975e4485cdf05cc5c1ab9af650080eac57f21296d896cea509630bc03f9e80",
+      "model_digest": "a0e4c8df245b33a805733405219d7c808e8d6ed88e8c6266ca98d0ee0ec74a80",
+      "contract_id": "714dc993af982cda8aaf189acf278ab95ce9d22835ae8c64b36c29d0d8aa1a0f"
+    },
+    "runtime": {
+      "device_type": "mps",
+      "amp_enabled": false,
+      "python_major_minor": [
+        3,
+        13
+      ],
+      "versions": {
+        "torch": "2.13.0",
+        "torchvision": "0.28.0",
+        "numpy": "2.2.5",
+        "Pillow": "11.1.0"
+      },
+      "torch_cuda": null,
+      "gpu": null
+    },
+    "train_devices": {
+      "42": "T4 1-60",
+      "43": "T4 1-8, MPS 9-60",
+      "44": "MPS 1-60"
+    },
+    "evaluation_device": "mps",
+    "input_sha256": {
+      "teacher.pth": "53975e4485cdf05cc5c1ab9af650080eac57f21296d896cea509630bc03f9e80",
+      "initial44.pt": "36682f48dcb2fa93a60ae189b398cf7d928250395c4503584ebb0a00a33f8e32",
+      "42_history.json": "b0669bd02f51fa607dd93e982d8e7d16c0763dfb8ea9d437cc2cecfb91e45f01",
+      "42_status.json": "c70131e1187867344a52c18f830f446b0134bbd48b3563e2e86ee5da5144b3f7",
+      "42_best.pt": "54bc9d92ccd86c95fa041a6980c134a818f5d35ba37ab22d2e898c8516e7374b",
+      "42_contract.json": "716568039f0fd6caba20b537b16d20150e51f2ac29dfcd599f4c203279fef564",
+      "43_last.pt": "c676bd441a745bd7311b9565b34bc36eb9060eacef5ba0759066b3d1a39ece68",
+      "43_best.pt": "3e143e76b2ab6094e25dd180fac999c5114bdb4a9f3790610238e1073b2f08e1",
+      "43_history.json": "5dc96ff60a712f13fafd78ef61517a11489e393203bd894f8a42bec71cb9c345",
+      "43_status.json": "204d46a305391edab91c025a649a23564e087d3bd194ea7171019d382500cf96",
+      "43_contract.json": "c610e9bf8bbc5db91be980211ef86613bfe60f1513012e35dfae3194db96dabc"
+    }
+  },
+  "metrics": [
+    {
+      "condition": "KD_B0rec60_T4_MPS",
+      "seed": 42,
+      "selected_epoch_1based": 47,
+      "num_samples": 5794,
+      "accuracy_pct": 73.1446323783224,
+      "macro_accuracy_pct": 73.23055283390839,
+      "loss": 1.1375645804114025,
+      "hard_samples": 1164,
+      "hard_accuracy_pct": 52.92096219931271,
+      "hard_macro_accuracy_pct": 52.88655491513931,
+      "hard_ce": 2.0347217437554344,
+      "evaluation_batch_size": 16
+    },
+    {
+      "condition": "KD_B0rec60_T4_MPS",
+      "seed": 43,
+      "selected_epoch_1based": 32,
+      "num_samples": 5794,
+      "accuracy_pct": 72.50604073179151,
+      "macro_accuracy_pct": 72.67460543977154,
+      "loss": 1.1284963147172973,
+      "hard_samples": 1164,
+      "hard_accuracy_pct": 51.54639175257732,
+      "hard_macro_accuracy_pct": 51.74814024451048,
+      "hard_ce": 1.91390521428346,
+      "evaluation_batch_size": 16
+    },
+    {
+      "condition": "KD_B0rec60_T4_MPS",
+      "seed": 44,
+      "selected_epoch_1based": 60,
+      "num_samples": 5794,
+      "accuracy_pct": 72.17811529168105,
+      "macro_accuracy_pct": 72.33869710918357,
+      "loss": 1.147459642878794,
+      "hard_samples": 1164,
+      "hard_accuracy_pct": 50.51546391752577,
+      "hard_macro_accuracy_pct": 50.606582769922156,
+      "hard_ce": 2.0256575306688935,
+      "evaluation_batch_size": 16
+    }
+  ]
+}
