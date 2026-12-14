@@ -44,6 +44,48 @@ class DriveAccessTests(TestCase):
         self.api.permissions().update.assert_not_called()
         self.files.create.assert_not_called()
 
+    def test_link_viewer_without_roster_reads_all_pages_only(self):
+        self.permissions.side_effect = [{"permissions": [OWNER], "nextPageToken": "more"},
+                                        {"permissions": [{"type": "anyone", "role": "reader"}]}]
+        with patch.dict(os.environ, {}, clear=True):
+            access.preflight_link_viewer(OUTPUT, service=self.api)
+        request = self.api.permissions().list.call_args.kwargs
+        self.assertEqual(request["pageToken"], "more")
+        self.assertEqual(request["fileId"], "run")
+        self.assertIn("allowFileDiscovery", request["fields"])
+        self.api.about().get().execute.assert_not_called()
+        for endpoint in (self.api.permissions(), self.files):
+            endpoint.create.assert_not_called()
+            endpoint.update.assert_not_called()
+            endpoint.delete.assert_not_called()
+
+    def test_link_viewer_valid_non_discoverable_link(self):
+        self.permissions.return_value = {"permissions": [
+            {"type": "anyone", "role": "reader", "allowFileDiscovery": False}]}
+        access.preflight_link_viewer(str(OUTPUT), service=self.api)
+
+    def test_link_viewer_rejects_inactive_or_broader_grants(self):
+        viewer = {"type": "anyone", "role": "reader"}
+        for grants in ([], [READER], [dict(viewer, role="writer")], [dict(viewer, role="commenter")],
+                       [dict(viewer, view="published")], [dict(viewer, deleted=True)],
+                       [dict(viewer, expirationTime="2020-01-01T00:00:00Z")],
+                       [dict(viewer, allowFileDiscovery=True)], [viewer, dict(viewer, role="writer")]):
+            with self.subTest(grants=grants), self.assertRaisesRegex(ValueError, "뷰어"):
+                self.files.list().execute.side_effect = [{"files": [{"id": "run", "mimeType": access.FOLDER}]}]
+                self.permissions.return_value = {"permissions": grants}
+                access.preflight_link_viewer(OUTPUT.parent, service=self.api)
+
+    def test_link_viewer_requires_accessible_folder_and_copy_permission(self):
+        self.permissions.return_value = {"permissions": [{"type": "anyone", "role": "reader"}]}
+        for changes in (dict(mimeType=access.SHORTCUT), dict(trashed=True), dict(mimeType="text/plain"),
+                        dict(capabilities={"canAddChildren": True}), dict(capabilities={"canListChildren": True}),
+                        dict(copyRequiresWriterPermission=True)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.files.list().execute.side_effect = [{"files": [{"id": "run", "mimeType": access.FOLDER}]}]
+                self.files.get().execute.return_value = {**self.meta, **changes}
+                access.preflight_link_viewer(OUTPUT.parent, service=self.api)
+        self.permissions.assert_not_called()
+
     def test_invalid_roster(self):
         for raw in (ME, f"{ME},{ME.upper()}", f"{ME},invalid", f"{ME},"):
             with self.subTest(raw=raw), patch.dict(os.environ, {access.SECRET: raw}):

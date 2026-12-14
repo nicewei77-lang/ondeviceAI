@@ -13,6 +13,17 @@ VAL_PAIRS = '072168ef095642e15393755b2b8cbac80b7f4a412e065c892edc03c7faf9836d'
 VAL_IDS = 'dec10395bdbca3256ad86baa795e52f2e681bd320329b0fdbd1f22967feb4ac6'
 HARD_REF = '6b9a63493261773639308ebf9b61dacd3aaecd4eec2bca76e47e7d0170cdab40'
 PUBLISHED_SHA = '12c37140a90c91660519a884308fb6e5b8d7624b60de16192f04881f539f9841'
+PUBLISHED_SHA_BY_BUDGET = {
+    40: 'b24f2ada6ed4bd4f281e671330b6a56eaeedc76528942b1907d6b4b898c1ef37',
+    60: '53975e4485cdf05cc5c1ab9af650080eac57f21296d896cea509630bc03f9e80',
+    80: PUBLISHED_SHA,
+}
+# 누적 회복 epoch를 완료 기록의 구간 키, 시작 전 학습량, 저장 폴더에 대응한다.
+RECOVERY_SEGMENTS = {
+    40: ('30', 0, 'epochs_01_40'),
+    60: ('50', 40, 'epochs_41_60'),
+    80: ('70', 60, 'epochs_61_80'),
+}
 TEACHER_CODE = '81aefa8e76aa6e245c427745c532d0545ebd072d14669da21e0a057cdcde5a7d'
 TEACHER_PROTOCOL = '18fb47ba80693c4dfc2588cb5da6e12fb7216496349c30af06cea977b5408903'
 KNOWN_CE = 0.7330471684479227
@@ -71,8 +82,16 @@ def validation_decision(*, correct, loss, pairs, hard, source, split_id, batch,
     return audit
 
 
-def teacher_selection(report, *, published=True):
-    """완료된 40/20/20 구간과 마지막 구간의 선택 모델을 고정한다."""
+def teacher_name(budget):
+    """누적 회복 예산을 확인하고 기존 증류 작업과 호환되는 Teacher 이름을 반환한다."""
+    if type(budget) is not int or budget not in RECOVERY_SEGMENTS:
+        raise ValueError('Teacher 누적 회복 예산은 정수 40, 60, 80 중 하나여야 한다.')
+    return 'B0rec' if budget == 80 else f'B0rec{budget}'
+
+
+def teacher_selection(report, *, published=True, budget=80):
+    """세 구간 전체의 연결을 검증하고 요청한 회복 예산에 해당하는 best.pth를 선택한다."""
+    name = teacher_name(budget)
     if (report['state'] != 'complete' or report['new_Teacher_epochs'] != 80
             or report['channel_removal_percent'] != 0 or report['B0']['sha256'] != B0_SHA
             or report['B0']['model_digest'] != B0_DIGEST or report['B0']['file_id'] != B0_ID
@@ -86,17 +105,16 @@ def teacher_selection(report, *, published=True):
         raise ValueError('Teacher 완료 기록, B0 또는 Hard 집합이 다르다.')
     verify_hard(report['hard_set'])
     previous = None
-    for key, offset, budget, folder in [('30', 0, 40, 'epochs_01_40'),
-                                        ('50', 40, 20, 'epochs_41_60'),
-                                        ('70', 60, 20, 'epochs_61_80')]:
+    for end, (key, offset, folder) in RECOVERY_SEGMENTS.items():
+        length = end - offset
         segment = report['targets'][key]
         recipe = segment['recipe']
         receipt = segment['checkpoint_receipt']
         selected = segment['selected_validation']
         active = receipt['remote_commit']['active']
         if (segment['state'] != 'complete' or segment['folder'] != folder
-                or segment['channel_removal_percent'] != 0 or segment['new_Teacher_epochs'] != budget
-                or recipe['budget'] != budget or recipe['stream_offset'] != offset
+                or segment['channel_removal_percent'] != 0 or segment['new_Teacher_epochs'] != length
+                or recipe['budget'] != length or recipe['stream_offset'] != offset
                 or recipe['target_percent'] != int(key) or recipe['channel_removal_percent'] != 0
                 or recipe['fixture'] or recipe['code_id'] != TEACHER_CODE
                 or recipe['protocol_id'] != TEACHER_PROTOCOL or recipe['importance_method'] != 'none'
@@ -105,14 +123,14 @@ def teacher_selection(report, *, published=True):
                 or receipt['state'] != 'complete' or receipt['contract_id'] != segment['experiment_id']
                 or receipt['operational_contract_id'] != segment['operational_id']
                 or active['contract_id'] != segment['experiment_id'] or active['fixture']
-                or receipt['latest_completed_epoch'] != budget or receipt['remote_durable_epoch'] != budget
-                or active['next_epoch'] != budget or active['best']['epoch'] != selected['epoch']
+                or receipt['latest_completed_epoch'] != length or receipt['remote_durable_epoch'] != length
+                or active['next_epoch'] != length or active['best']['epoch'] != selected['epoch']
                 or active['best']['accuracy_pct'] != selected['val_accuracy_pct']
                 or active['best']['loss'] != selected['val_loss']
                 or active['best']['sha256'] != receipt['selected_teacher']['sha256']
                 or selected['input_stream_epoch'] != offset + selected['epoch'] or not selected['eligible']
-                or segment['last_validation']['input_stream_epoch'] != offset + budget - 1
-                or not budget * 3 // 4 <= selected['epoch'] < budget
+                or segment['last_validation']['input_stream_epoch'] != end - 1
+                or not length * 3 // 4 <= selected['epoch'] < length
                 or selected['parameters'] != 87771464 or not selected['finite_validation_logits']):
             raise ValueError(f'Teacher 구간 {key}의 완료 여부 또는 선정 정보가 다르다.')
         if previous is None:
@@ -121,20 +139,22 @@ def teacher_selection(report, *, published=True):
         elif segment['source']['reference'] != previous:
             raise ValueError('이전 구간의 마지막 모델과 연결되지 않는다.')
         previous = segment['last_model']
+    selected_key, _, _ = RECOVERY_SEGMENTS[budget]
+    segment = report['targets'][selected_key]
     ref, = [r for r in segment['GitHub_export_refs'] if r['file'] == 'best.pth']
     if (ref['fixture'] or ref['bytes'] <= 0 or len(ref['sha256']) != 64
-            or (published and ref['sha256'] != PUBLISHED_SHA)):
-        raise ValueError('최종 Teacher 가중치 참조가 다르다.')
+            or (published and ref['sha256'] != PUBLISHED_SHA_BY_BUDGET[budget])):
+        raise ValueError(f'{name} Teacher 가중치 참조가 다르다.')
     return ref, segment
 
 
-def load_recovered(root, models, native_io, *, published=True):
+def load_recovered(root, models, native_io, *, published=True, budget=80):
     """검증한 한 개의 바이트 사본으로 같은 Teacher를 KD와 로짓 추출에 사용한다."""
     from .b0_recovered_kd import load_teacher
     root = Path(root)
     report = json.loads((root / 'COMPLETE.json').read_bytes())
-    ref, segment = teacher_selection(report, published=published)
-    path = root / 'epochs_61_80' / 'best.pth'
+    ref, segment = teacher_selection(report, published=published, budget=budget)
+    path = root / segment['folder'] / 'best.pth'
     if path.stat().st_size != ref['bytes']:
         raise ValueError('best.pth 크기 불일치')
     model, value = load_teacher(path, ref['sha256'], models, native_io)
@@ -145,7 +165,8 @@ def load_recovered(root, models, native_io, *, published=True):
             or value['pruning_spec']['method'] != 'none_channel_removal_disabled'
             or value['validation_accuracy'] != best['accuracy_pct'] / 100
             or value['validation_loss'] != best['loss']
-            or value['epoch'] != best['epoch'] + 61 or value['num_classes'] != 200
+            or value['epoch'] != segment['recipe']['stream_offset'] + best['epoch'] + 1
+            or value['num_classes'] != 200
             or value['config']['source_B0'] != source
             or value['config']['pruning_recovery_recipe'] != segment['recipe']
             or value['class_names'] != dict(enumerate(source['class_names']))
@@ -153,7 +174,7 @@ def load_recovered(root, models, native_io, *, published=True):
             or len(value['pruning_spec']['blocks']) != 36
             or sum(p.numel() for p in model.parameters()) != 87771464):
         raise ValueError('선정된 Teacher의 구간, 클래스, 구조 또는 digest 불일치')
-    return model, {'name': 'B0rec', 'file': f'{root.name}/epochs_61_80/best.pth',
+    return model, {'name': teacher_name(budget), 'file': f'{root.name}/{path.parent.name}/best.pth',
                    'sha256': ref['sha256'], 'model_digest': value['model_digest'],
                    'contract_id': value['contract_id']}
 
