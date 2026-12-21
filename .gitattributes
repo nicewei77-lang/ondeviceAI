@@ -1,5 +1,6 @@
 # 완료된 CUB 원문과 export 메타데이터의 바이트와 CRLF를 유지한다.
 docs/results/cub_taylor_ce_kl_from_b0/** -text whitespace=cr-at-eol
+docs/results/cub_rq3_tiny_b70/native/*.csv -text whitespace=cr-at-eol
 outputs/checkpoints/B[357]0_Taylor_CE_KL_from_B0/** -text whitespace=cr-at-eol
 outputs/checkpoints/KD_Taylor_CE_KL_from_B0/** -text whitespace=cr-at-eol
 experiments/cub_taylor_kd/runtime/*.zip binary

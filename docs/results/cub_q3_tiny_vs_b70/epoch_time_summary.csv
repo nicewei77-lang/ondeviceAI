@@ -1,0 +1,9 @@
+pair,teacher,training_stage,epochs,minutes
+pair_1,tiny,teacher,45,17.28188997
+pair_1,tiny,student,180,63.00008698
+pair_1,b70,teacher,100,133.16052349
+pair_1,b70,student,180,65.90852644
+pair_2,tiny,teacher,45,17.31586682
+pair_2,tiny,student,180,63.09710111
+pair_2,b70,teacher,100,133.19747325
+pair_2,b70,student,180,66.44945752

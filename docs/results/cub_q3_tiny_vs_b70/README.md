@@ -8,6 +8,8 @@ CUB-200-2011에서 DINOv3 ConvNeXt-Tiny와 Taylor 가지치기를 거친 ConvNeX
 
 [실제 실행 노트북](../../../notebooks/cub_q3_tiny_vs_b70_colab.ipynb) | [실행 코드](../../../experiments/cub_q3_tiny_vs_b70/runner.py) | [Drive 완료 폴더](https://drive.google.com/drive/folders/1BAsjN6QVgb3qLi97sZcvn3KHBw4I5f8_) | [평가 1](https://drive.google.com/drive/folders/19J6-mO6vZNxf0QzhC_mzyXnmPc2Irnrl) | [평가 2](https://drive.google.com/drive/folders/19KmNa_O69JS4jWfvvCtNh3HOqenCjVvF)
 
+[가설 3 보충 분석](RQ3_보충분석.md)에서 새 두 쌍의 Teacher와 Student 성적을 나란히 비교하고, 두 구조의 차이와 학습 시간을 정리했다.
+
 ## 1. Student Test 정확도
 
 각 칸은 Student seed 42, 43, 44의 평균 ± 표본 표준편차다. 전체는 5,794장, Hard40은 같은 Test 중 1,164장이다. Δ는 동일 seed의 Tiny 결과에서 B70 결과를 뺀 값의 평균이다. 양수이면 Tiny에게 배운 Student의 정확도가 높다.
