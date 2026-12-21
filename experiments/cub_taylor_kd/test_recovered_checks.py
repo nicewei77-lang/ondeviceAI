@@ -1,4 +1,4 @@
-"""저장된 기준과 작은 가짜 전송만으로 회복 실험의 거부 조건을 확인한다."""
+"""저장된 기준과 모의 체크포인트로 회복 실험의 구간 선택과 검증 조건을 확인한다."""
 
 import contextlib
 import hashlib
@@ -16,11 +16,119 @@ from experiments.cub_taylor_kd import recovered_checks as checks
 from tools.download_cub_checkpoints import download
 
 
+class RecoveredTeacherTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        path = Path(__file__).resolve().parents[2] / 'docs/results/cub_b0_recovered/teacher/receipts.json'
+        self.records = json.loads(path.read_bytes())['segments']
+        hard = checks.fixed_hard()
+        self.b0 = dict(file_id=checks.B0_ID, sha256=checks.B0_SHA, model_digest=checks.B0_DIGEST,
+                       evaluation_batch_size=8, training_batch_size=16, effective_training_batch=64,
+                       validation_ID_identity=checks.VAL_IDS, hard_identity=checks.identity(hard),
+                       class_names=[str(i) for i in range(200)])
+        self.report = dict(state='complete', new_Teacher_epochs=80, channel_removal_percent=0,
+                           B0=self.b0, hard_set=hard, hard_set_id=checks.identity(hard), targets={})
+        previous = {'sha256': checks.B0_SHA}
+        for end, key, folder in [(40, '30', 'epochs_01_40'), (60, '50', 'epochs_41_60'),
+                                 (80, '70', 'epochs_61_80')]:
+            record = self.records[f'B0rec{end}']
+            source = {'reference': previous}
+            recipe = dict(record['recipe'], source_id=checks.identity(source))
+            contract = checks.identity(recipe)
+            length = recipe['budget']
+            index = record['selected_epoch'] - recipe['stream_offset'] - 1
+            best = dict(epoch=index, accuracy_pct=85., loss=.6, sha256=record['selected']['sha256'],
+                        model_digest=record['model_digest'])
+            active = dict(best=best, contract_id=contract, next_epoch=length, fixture=False)
+            receipt = dict(state='complete', contract_id=contract, operational_contract_id=record['operational_id'],
+                           latest_completed_epoch=length, remote_durable_epoch=length,
+                           remote_commit={'active': active}, selected_teacher=record['selected'])
+            selected = dict(epoch=index, input_stream_epoch=record['selected_epoch'] - 1,
+                            val_accuracy_pct=85., val_loss=.6, parameters=87771464,
+                            eligible=True, finite_validation_logits=True)
+            export = dict(file='best.pth', sha256=record['best']['sha256'], bytes=1, fixture=False)
+            self.report['targets'][key] = dict(
+                state='complete', folder=folder, channel_removal_percent=0, new_Teacher_epochs=length,
+                recipe=recipe, source=source, experiment_id=contract, operational_id=record['operational_id'],
+                checkpoint_receipt=receipt, selected_validation=selected, last_model=record['last'],
+                last_validation={'input_stream_epoch': end - 1}, GitHub_export_refs=[export])
+            previous = record['last']
+            (self.root / folder).mkdir()
+            (self.root / folder / 'best.pth').write_bytes(b'x')
+        (self.root / 'COMPLETE.json').write_text(json.dumps(self.report))
+
+    def load(self, key, epoch, *, changes=None, **options):
+        segment = self.report['targets'][key]
+        best = segment['checkpoint_receipt']['remote_commit']['active']['best']
+        names = self.b0['class_names']
+        value = dict(contract_id=segment['experiment_id'], model_digest=best['model_digest'],
+                     pruning_spec=dict(schema='original_index_layout.v1', blocks=[{}] * 36,
+                                       method='none_channel_removal_disabled'),
+                     validation_accuracy=.85, validation_loss=.6, epoch=epoch, num_classes=200,
+                     config=dict(source_B0=self.b0, pruning_recovery_recipe=segment['recipe']),
+                     class_names=dict(enumerate(names)), class_names_ordered=names)
+        value.update(changes or {})
+        model = Mock()
+        model.parameters.return_value = [Mock(numel=Mock(return_value=87771464))]
+        with patch('experiments.cub_taylor_kd.b0_recovered_kd.load_teacher',
+                   return_value=(model, value)) as restore:
+            loaded, ref = checks.load_recovered(self.root, None, None, **options)
+        self.assertIs(loaded, model)
+        restore.assert_called_once_with(self.root / segment['folder'] / 'best.pth',
+                                        segment['GitHub_export_refs'][0]['sha256'], None, None)
+        return ref
+
+    def test_published_segments_and_default(self):
+        for end, key, epoch, name in [(40, '30', 35, 'B0rec40'), (60, '50', 59, 'B0rec60'),
+                                      (80, '70', 77, 'B0rec')]:
+            with self.subTest(budget=end):
+                ref = self.load(key, epoch, budget=end)
+                self.assertEqual(ref['name'], name)
+                self.assertEqual(ref['sha256'], self.records[f'B0rec{end}']['best']['sha256'])
+                folder = self.report['targets'][key]['folder']
+                self.assertEqual(ref['file'], f'{self.root.name}/{folder}/best.pth')
+        self.assertEqual(self.load('70', 77), self.load('70', 77, budget=80))
+
+    def test_invalid_budgets(self):
+        for budget in (None, '40', 40.0, True, 0, 30, 50, 70, 100):
+            with self.subTest(budget=budget), self.assertRaises(ValueError):
+                checks.teacher_selection(self.report, budget=budget)
+
+    def test_published_hash_is_specific_to_budget(self):
+        for budget, key, other in [(40, '30', 60), (60, '50', 80), (80, '70', 40)]:
+            export = self.report['targets'][key]['GitHub_export_refs'][0]
+            with self.subTest(budget=budget), patch.dict(export, sha256=self.records[f'B0rec{other}']['best']['sha256']):
+                with self.assertRaises(ValueError):
+                    checks.teacher_selection(self.report, budget=budget)
+                self.assertEqual(checks.teacher_selection(self.report, budget=budget, published=False)[0], export)
+
+    def test_early_selection_requires_complete_chain(self):
+        targets = self.report['targets']
+        for part, changes in [(self.report, dict(new_Teacher_epochs=40)),
+                              (targets['70'], dict(state='paused')),
+                              (targets['50'], dict(last_model={'sha256': 'bad'})),
+                              (targets['30'], dict(folder='epochs_41_60'))]:
+            with self.subTest(changes=changes), patch.dict(part, changes), self.assertRaises(ValueError):
+                checks.teacher_selection(self.report, budget=40)
+
+    def test_reject_wrong_checkpoint(self):
+        for changes in [dict(epoch=19), dict(epoch=60), dict(contract_id='wrong'), dict(model_digest='wrong')]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.load('50', 59, budget=60, changes=changes)
+        with self.assertRaises(ValueError):
+            self.load('70', 77, budget=40)
+        (self.root / 'epochs_01_40' / 'best.pth').write_bytes(b'')
+        with self.assertRaisesRegex(ValueError, '크기'):
+            self.load('30', 35, budget=40)
+
+
 class RecoveryChecks(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
+        self.root = Path(folder.name).resolve()
         self.audit_path = self.root / 'audit.json'
         with zipfile.ZipFile(next((Path(__file__).parent / 'runtime').glob('GIT_B0_*.zip'))) as z:
             rows = json.loads(z.read('vendor_base/reference_data/cub200/splits.json'))['val']

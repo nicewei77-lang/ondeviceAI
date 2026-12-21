@@ -180,7 +180,11 @@ def main_kd():
         data = TensorDataset(images, torch.tensor([0, 1, 2, 0, 1, 2]), torch.arange(6))
         cfg = {**config('cub200'), 'num_classes': 3, 'batch_size': 2, 'effective_batch_size': 4,
                'num_workers': 0, 'amp': False, 'warmup_epochs': 1}
-        contract = kd.contract_for(cfg, {'split_id': 'fixture'}, 42, {'sha256': sha}, {'seed': 42}, 'c' * 64)
+        def contract_for(name):
+            return kd.contract_for(cfg, {'split_id': 'fixture'}, 42, {'name': name, 'sha256': sha},
+                                   {'seed': 42}, 'c' * 64)
+
+        contract = contract_for('B0rec40')
 
         def student():
             torch.manual_seed(42)
@@ -190,13 +194,20 @@ def main_kd():
                               teacher=teacher, device='cpu')
             train.fit(student(), data, data, work / 'resumed', 3, 42, cfg, contract, {'kind': 'fixture'},
                       teacher=teacher, stop_after_epoch=1, device='cpu')
+            try:
+                train.fit(student(), data, data, work / 'resumed', 3, 42, cfg, contract_for('B0rec60'),
+                          {'kind': 'fixture'}, teacher=teacher, device='cpu')
+            except ValueError as error:
+                assert 'Resume input/config mismatch' in str(error)
+            else:
+                raise AssertionError('B0rec40으로 시작한 작업을 B0rec60으로 재개했다.')
             resumed = train.fit(student(), data, data, work / 'resumed', 3, 42, cfg, contract, {'kind': 'fixture'},
                                 teacher=teacher, device='cpu')
         last = [native_io.checkpoint_read(work / n / 'last.pt') for n in ('clean', 'resumed')]
         assert last[0]['model_digest'] == last[1]['model_digest'] and len(clean) == len(resumed) == 3
         assert [r['val_loss'] for r in clean] == [r['val_loss'] for r in resumed]
         assert native_io.checkpoint_read(work / 'clean' / 'best.pt')['epoch'] == kd.validation_best(clean)['epoch'] - 1
-        print('B0_RECOVERED_KD_SMOKE_PASS', 'teacher_restore=ok', 'kd_pause_resume=ok')
+        print('B0_RECOVERED_KD_SMOKE_PASS', 'teacher_restore=ok', 'kd_pause_resume=ok', 'cross_budget_rejected=ok')
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

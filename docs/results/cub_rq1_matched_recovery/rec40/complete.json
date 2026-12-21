@@ -1,0 +1,16 @@
+{
+  "teacher": {
+    "name": "B0rec40",
+    "file": "B0_recovered_CE_KL_from_B0/epochs_01_40/best.pth",
+    "sha256": "b24f2ada6ed4bd4f281e671330b6a56eaeedc76528942b1907d6b4b898c1ef37",
+    "model_digest": "1be0d7e38da81f10894d91a41bd0d365db41a9332f2a8d2ba27bc03b75baa127",
+    "contract_id": "0369d3a4aeffef08c383f954fd35f6f68a7734d723c81b360d5ab3a1b718c891"
+  },
+  "contracts_sha256": "4c6b66463b8256bb8ac7c06503bf8d2ac7d471234e3ff6ce57256d2ab69b1d62",
+  "files": {
+    "student_metrics.csv": "27cb60191343f275db1da6459b56a9dd0dbb0cc4b0e845b87306e7c06a56bea7",
+    "predictions/student_B0rec40_T4_42.csv": "02557d91c3902698a2430a9ef41c37ccd8f3852d0bbd7e403794cd33040e335b",
+    "predictions/student_B0rec40_T4_43.csv": "0612aef5733634a579ff77230b395c2f8ee2e9ae3cb5b5a7f701c6bb7a93811b",
+    "predictions/student_B0rec40_T4_44.csv": "e82a8e550e4832dc41646a687719e00de433036c666bb12e0444d787a2912c22"
+  }
+}
